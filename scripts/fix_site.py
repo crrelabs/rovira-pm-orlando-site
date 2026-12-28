@@ -6,7 +6,7 @@ from __future__ import annotations
 import html
 import re
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -23,6 +23,9 @@ OLD = {
 }
 
 
+FILE_EXT_RE = re.compile(r"\.[A-Za-z0-9]{1,8}$")
+
+
 def page_path(file: Path) -> str:
     rel = file.relative_to(SITE).as_posix()
     if rel == "index.html":
@@ -30,6 +33,59 @@ def page_path(file: Path) -> str:
     if rel.endswith("/index.html"):
         return "/" + rel[: -len("/index.html")]
     return "/" + rel
+
+
+def live_page_url(path: str) -> str:
+    """Return the GitHub Pages URL that serves this path with HTTP 200."""
+    if path in ("/", "/index", ""):
+        return ORIGIN + "/"
+    last = path.rstrip("/").rsplit("/", 1)[-1]
+    if FILE_EXT_RE.search(last):
+        return ORIGIN + path
+    return ORIGIN + path.rstrip("/") + "/"
+
+
+def with_trailing_slash(url: str) -> str:
+    if not url.startswith(ORIGIN):
+        return url
+    parsed = urlparse(url)
+    if parsed.query or parsed.fragment:
+        return url
+    path = parsed.path or ""
+    if path in ("", "/"):
+        return url
+    if path.endswith("/"):
+        return url
+    last = path.rsplit("/", 1)[-1]
+    if FILE_EXT_RE.search(last):
+        return url
+    return url + "/"
+
+
+def existing_canonical(text: str) -> str | None:
+    match = re.search(r'<link[^>]*rel="canonical"[^>]*href="([^"]+)"', text)
+    if match:
+        return match.group(1)
+    match = re.search(r'<link[^>]*href="([^"]+)"[^>]*rel="canonical"', text)
+    return match.group(1) if match else None
+
+
+def canonical_for(file: Path, text: str) -> str:
+    path = page_path(file)
+    current = live_page_url(path)
+    existing = existing_canonical(text)
+    if not existing:
+        return current
+    existing_path = urlparse(existing).path.rstrip("/") or "/"
+    if existing_path == "/index":
+        existing_path = "/"
+    current_path = path.rstrip("/") or "/"
+    if current_path == "/index":
+        current_path = "/"
+    # Keep redirect/alias canonicals that already point at a different page.
+    if existing_path != current_path:
+        return with_trailing_slash(existing)
+    return current
 
 
 def prefix_for(path: str) -> str:
@@ -96,7 +152,7 @@ def local_image(url: str, path: str) -> str:
 def fix_file(file: Path, slugs: set[str]) -> None:
     path = page_path(file)
     text = file.read_text(encoding="utf-8", errors="replace")
-    canon = ORIGIN + ("/" if path == "/" else path)
+    canon = canonical_for(file, text)
     text = re.sub(
         r'(<link[^>]*rel="canonical"[^>]*href=")[^"]+(")',
         rf"\1{canon}\2",
@@ -117,6 +173,21 @@ def fix_file(file: Path, slugs: set[str]) -> None:
     text = re.sub(
         r'(content=")[^"]+("[^>]*property="og:url")',
         rf"\1{canon}\2",
+        text,
+    )
+    text = re.sub(
+        r'(property="twitter:url"[^>]*content=")[^"]+(")',
+        rf"\1{canon}\2",
+        text,
+    )
+    text = re.sub(
+        r'(content=")[^"]+("[^>]*property="twitter:url")',
+        rf"\1{canon}\2",
+        text,
+    )
+    text = re.sub(
+        r'("url"\s*:\s*")(https://www\.rovirapmorlando\.com[^"]*)(")',
+        lambda m: m.group(1) + with_trailing_slash(m.group(2)) + m.group(3),
         text,
     )
 

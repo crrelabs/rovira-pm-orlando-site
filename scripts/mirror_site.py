@@ -700,7 +700,7 @@ def main() -> None:
     for path in paths:
         if path in NOINDEX or "/page/" in path or path.endswith("/author/rovira-properties-group"):
             continue
-        loc = ORIGIN + ("/" if path == "/" else path)
+        loc = ORIGIN + ("/" if path == "/" else path.rstrip("/") + "/")
         rows.append(f"<url><loc>{html_lib.escape(loc)}</loc></url>")
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
