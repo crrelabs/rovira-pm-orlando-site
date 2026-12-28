@@ -8,7 +8,7 @@ There is no `CNAME` file. DNS is unchanged.
 
 GitHub Pages project URL: `https://crrelabs.github.io/rovira-pm-orlando-site/`
 
-Canonical tags and `sitemap.xml` use `https://www.rovirapmorlando.com`.
+Canonical tags and `sitemap.xml` use `https://www.rovirapmorlando.com` with a trailing slash on every directory page URL, matching the GitHub Pages 200 response.
 
 `.github/workflows/pages.yml` publishes `site/` when `main` is updated.
 
