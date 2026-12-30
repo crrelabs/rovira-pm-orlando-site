@@ -37,3 +37,10 @@ img.lazyload, img.lazyloading { opacity: 1 !important; }
 @media (max-width: 991px) {
   #home-banner { background-position: 68% center; }
 }
+
+#header:not(.affix) .phone,
+#header:not(.affix) .phone a,
+#header:not(.affix) .phone a:hover,
+#header:not(.affix) .phone a:focus-visible {
+  color: #fff;
+}
