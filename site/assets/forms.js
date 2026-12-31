@@ -28,7 +28,7 @@
     if (id === "form__vendor") return "Vendor Contact";
     if (id === "form__agent-referral") return "Agent Referral";
     if (form.closest(".calc-form") || form.getAttribute("name") === "mortgage-calculator") return "Mortgage Calculator";
-    if (form.classList.contains("analysis-step-1") || form.classList.contains("analysis-step-2")) return "Free Rental Analysis";
+    if (form.classList.contains("analysis-step-1") || form.classList.contains("analysis-step-2") || form.classList.contains("analysis-compact")) return "Free Rental Analysis";
     return "Website Form";
   }
 
@@ -205,6 +205,18 @@
         window.location.href = next;
         return;
       }
+      if (form.classList.contains("analysis-compact")) {
+        var compactAddress = form.querySelector("[name='propertyAddress']");
+        var contactBlock = form.querySelector(".home-analysis__contact");
+        if (contactBlock && contactBlock.hidden) {
+          revealCompactContact(form, true);
+          return;
+        }
+        if (compactAddress && !compactAddress.value.trim()) {
+          compactAddress.focus();
+          return;
+        }
+      }
       if (form.closest(".calc-form") && typeof window.cmdCalc_Click === "function") {
         window.cmdCalc_Click(form);
       }
@@ -216,6 +228,38 @@
     return values.map(function (value) {
       return '<option value="' + value + '">' + value + "</option>";
     }).join("");
+  }
+
+  function revealCompactContact(form, focusFirst) {
+    var contactBlock = form.querySelector(".home-analysis__contact");
+    if (!contactBlock) return;
+    contactBlock.hidden = false;
+    var fields = contactBlock.querySelectorAll("input");
+    for (var i = 0; i < fields.length; i++) {
+      fields[i].required = true;
+    }
+    if (focusFirst) {
+      var first = contactBlock.querySelector("input");
+      if (first) first.focus();
+    }
+  }
+
+  function bindCompactAnalysis() {
+    document.querySelectorAll("form.analysis-compact").forEach(function (form) {
+      var address = form.querySelector("[name='propertyAddress']");
+      var contactBlock = form.querySelector(".home-analysis__contact");
+      if (!address || !contactBlock) return;
+      contactBlock.hidden = true;
+      var fields = contactBlock.querySelectorAll("input");
+      for (var i = 0; i < fields.length; i++) {
+        fields[i].required = false;
+      }
+      function maybeReveal() {
+        if (address.value.trim().length >= 5) revealCompactContact(form, false);
+      }
+      address.addEventListener("input", maybeReveal);
+      address.addEventListener("blur", maybeReveal);
+    });
   }
 
   function injectStepOne() {
@@ -342,6 +386,7 @@
 
   injectStepOne();
   injectStepTwo();
+  bindCompactAnalysis();
   bindSearch();
   document.querySelectorAll("form[data-rovira-form]").forEach(bindLeadForm);
   document.querySelectorAll("form.ion-form, form.calc-form, .calc-form form").forEach(function (form) {
