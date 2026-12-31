@@ -37,3 +37,40 @@ img.lazyload, img.lazyloading { opacity: 1 !important; }
 @media (max-width: 991px) {
   #home-banner { background-position: 68% center; }
 }
+.home-analysis{position:relative;z-index:9;width:min(640px,calc(100% - 32px));margin:28px auto 0;padding:22px 22px 18px;background:#fff;border-radius:20px;box-shadow:var(--box-shadow-lg);text-align:left;}
+.home-analysis__title{margin:0 0 8px;font-family:var(--secondary-font,'Nunito',sans-serif);font-size:26px;font-weight:700;color:var(--secondary,#450d10);}
+.home-analysis__lead{margin:0 0 14px;font-size:15px;line-height:1.5;color:#222;}
+.home-analysis .ion-form-group{margin-bottom:12px;}
+.home-analysis label{display:block;margin-bottom:4px;font-weight:600;}
+.home-analysis input{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--border-color,#ccc);border-radius:8px;}
+.home-analysis .btn{width:100%;margin-top:4px;}
+@media (min-width:768px){
+  .home-analysis__contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+}
+#home-banner:has(.home-analysis){min-height:0;overflow:visible;padding-bottom:28px;}
+#home-banner:has(.home-analysis) .prompt{padding-top:56px;margin:0 auto;}
+#home-banner:has(.home-analysis) #home-ctas{padding-top:28px;}
+.mgmt-calc{margin:0 auto;max-width:980px;text-align:left;}
+.mgmt-calc__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;}
+.mgmt-calc label{display:block;margin-bottom:6px;font-weight:600;}
+.mgmt-calc input:not([type=checkbox]),.mgmt-calc select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--border-color,#ccc);border-radius:8px;}
+.mgmt-calc input[type=checkbox]{width:18px;height:18px;min-height:18px;margin:3px 8px 0 0;flex:0 0 auto;}
+.mgmt-calc label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:4px;}
+.mgmt-calc__hint{display:block;margin-top:4px;font-size:13px;color:#444;font-weight:400;}
+.mgmt-calc__results{margin-top:24px;padding:20px;background:var(--gray,#f4f4f4);border-radius:16px;min-height:280px;}
+.mgmt-calc__results h3{margin-top:0;}
+.mgmt-calc table{width:100%;border-collapse:collapse;}
+.mgmt-calc th,.mgmt-calc td{padding:8px 6px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top;}
+.mgmt-calc td:last-child,.mgmt-calc th:last-child{text-align:right;}
+.mgmt-calc__note{margin:12px 0 0;font-size:14px;line-height:1.5;}
+#management-cost-calculator,#condo-hoa-owners,#home-analysis{scroll-margin-top:120px;}
+.switch-steps{padding-left:1.2em;}
+.switch-steps li{margin-bottom:12px;}
+@media (max-width:767px){
+  .home-analysis{padding:18px 16px 16px;margin-top:20px;}
+  .home-analysis__title{font-size:22px;}
+  #home-banner:has(.home-analysis) .prompt{padding-top:36px;}
+  #home-banner .prompt .lead{font-size:40px;}
+  .mgmt-calc__grid{grid-template-columns:1fr;}
+  .mgmt-calc__results{min-height:320px;}
+}
